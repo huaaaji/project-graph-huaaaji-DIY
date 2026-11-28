@@ -59,7 +59,10 @@ let appRendered = false;
       });
     }
     const matches = !isCliDesktopAcceptance && !isWeb && isDesktop ? await getMatches() : null;
-    const isCliMode = isDesktop && matches?.args.output?.occurrences === 1;
+    // -o/--output 走无头导出，--help 只打印用法；两者都不该把主窗口画出来
+    // clap 把 --help 的帮助文本塞进 value，occurrences 仍是 0，所以两个都要看
+    const helpRequested = (matches?.args.help?.occurrences ?? 0) > 0 || typeof matches?.args.help?.value === "string";
+    const isCliMode = isDesktop && !!matches && ((matches.args.output?.occurrences ?? 0) > 0 || helpRequested);
     cliMode = isCliMode || isCliDesktopAcceptance;
     await Promise.all([
       RecentFileManager.init(),
@@ -90,11 +93,11 @@ let appRendered = false;
       await runProjectGraphCliDesktopAcceptanceHost();
       return;
     }
-    await loadStartFile();
     if (!isCliMode) {
+      await loadStartFile();
       await ensureStartupDraftAndWelcome();
     }
-    if (isCliMode) {
+    if (isCliMode && matches) {
       try {
         await runCli(matches);
         exit();
