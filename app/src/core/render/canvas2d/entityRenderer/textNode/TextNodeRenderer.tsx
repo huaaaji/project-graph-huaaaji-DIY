@@ -10,6 +10,7 @@ import {
 import { Settings } from "@/core/service/Settings";
 import { TextNode } from "@/core/stage/stageObject/entity/TextNode";
 import { getTextSize } from "@/utils/font";
+import { renderSimpleMarkdownText } from "./simpleMarkdownTextRenderer";
 import { formatKeyBindSequenceToString } from "@/utils/keyDisplay";
 import { Color, colorInvert, Vector } from "@graphif/data-structures";
 import { Rectangle } from "@graphif/shapes";
@@ -640,6 +641,8 @@ export class TextNodeRenderer {
         );
       }
     } else {
+      // 文本里带简单 markdown 标记时改走分段绘制；无标记则维持原渲染
+      if (renderSimpleMarkdownText(this.project, node)) return;
       this.project.textRenderer.renderMultiLineText(
         node.text,
         this.project.renderer.transformWorld2View(
