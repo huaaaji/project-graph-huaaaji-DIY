@@ -12,9 +12,9 @@ vi.mock("i18next", () => ({
   default: {
     t: vi.fn((key: string) => {
       const messages: Record<string, string> = {
-        "projectOwnership.notFound": "项目文件不存在。",
-        "projectOwnership.busy": "该项目正在被另一个 Project Graph 进程使用。",
-        "projectOwnership.loadFailed": "无法取得项目所有权。",
+        notFound: "项目文件不存在。",
+        busy: "该项目正在被另一个 Project Graph 进程使用。",
+        loadFailed: "无法取得项目所有权。",
       };
       return messages[key] ?? key;
     }),
